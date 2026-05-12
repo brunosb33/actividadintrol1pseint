@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSeInt — Primeros pasos</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:#0f0f13;color:#e8e4dc;line-height:1.6;font-size:15px}
+.wrap{max-width:820px;margin:0 auto;padding:36px 20px 80px}
+.hero{text-align:center;padding:48px 24px 40px;margin-bottom:40px;border-bottom:1px solid #1e1e28}
+.hero .chip{display:inline-block;background:#1a1a2e;color:#7b8cde;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 14px;border-radius:20px;border:1px solid #2a2a45;margin-bottom:18px}
+.hero h1{font-size:34px;font-weight:700;margin-bottom:10px;line-height:1.2}
+.hero h1 span{color:#7b8cde}
+.hero p{color:#888;font-size:15px;max-width:520px;margin:0 auto}
+.sec-label{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#555;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.sec-label::after{content:'';flex:1;height:1px;background:#1e1e28}
+.sec-gap{margin-bottom:44px}
+.cmd-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:580px){.cmd-grid{grid-template-columns:1fr}}
+.cmd-card{background:#13131a;border:1px solid #1e1e28;border-radius:12px;padding:20px}
+.cmd-card .tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;padding:3px 10px;border-radius:6px;margin-bottom:10px}
+.tag-escribir{background:#1a2e1a;color:#6bcf7f}
+.tag-leer{background:#1a1a2e;color:#7b8cde}
+.tag-estructura{background:#2e1a2e;color:#c47bde}
+.cmd-card h3{font-size:15px;font-weight:600;margin-bottom:5px}
+.cmd-card p{font-size:13px;color:#666;margin-bottom:12px;line-height:1.5}
+pre,.code-block{background:#0a0a0f;border:1px solid #1e1e28;border-radius:8px;padding:14px 18px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.8;overflow-x:auto}
+.kw{color:#7b8cde}.str{color:#6bcf7f}.cmt{color:#444;font-style:italic}.var{color:#e8c882}
+.window{background:#13131a;border:1px solid #1e1e28;border-radius:12px;overflow:hidden;margin-bottom:14px}
+.window-bar{background:#0a0a0f;padding:10px 16px;display:flex;align-items:center;gap:7px;border-bottom:1px solid #1e1e28}
+.dot{width:10px;height:10px;border-radius:50%}
+.dr{background:#ff5f57}.dy{background:#febc2e}.dg{background:#28c840}
+.window-bar span{font-family:'JetBrains Mono',monospace;font-size:11px;color:#444;margin-left:6px}
+.window pre{border:none;border-radius:0;background:#0a0a0f;margin:0}
+.ex-card{background:#13131a;border:1px solid #1e1e28;border-radius:12px;margin-bottom:20px;overflow:hidden}
+.ex-head{padding:16px 22px;border-bottom:1px solid #1e1e28;display:flex;align-items:center;gap:12px}
+.ex-num{width:30px;height:30px;border-radius:50%;background:#7b8cde;color:#0f0f13;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ex-head h4{font-size:15px;font-weight:600;flex:1}
+.tipo{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:20px}
+.t-completar{background:#1a2e1a;color:#6bcf7f}
+.t-ordenar{background:#1a1a2e;color:#7b8cde}
+.t-error{background:#2e1a1a;color:#cf6b6b}
+.context-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;background:#1a1a2e;color:#7b8cde;padding:3px 10px;border-radius:20px;border:1px solid #2a2a45;margin-bottom:12px}
+.ex-body{padding:20px 22px}
+.ex-body .enunciado{font-size:14px;color:#888;margin-bottom:12px;line-height:1.6}
+.blank{font-family:'JetBrains Mono',monospace;font-size:12.5px;background:#1a1a2e;border:none;border-bottom:2px solid #7b8cde;color:#e8e4dc;padding:3px 8px;border-radius:4px 4px 0 0;outline:none;min-width:80px;transition:background .2s}
+.blank:focus{background:#1e1e35}
+.blank:disabled{opacity:.7;cursor:not-allowed}
+.sort-zone{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:1.5px dashed #1e1e28;border-radius:8px;min-height:50px;background:#0a0a0f;margin-bottom:12px}
+.sort-zone.locked{pointer-events:none;opacity:.8}
+.pill{font-family:'JetBrains Mono',monospace;font-size:12px;background:#1a1a2e;color:#e8e4dc;border:1px solid #2a2a45;padding:6px 12px;border-radius:6px;cursor:grab;user-select:none;transition:border-color .15s}
+.pill:hover{border-color:#7b8cde}
+.pill.dragging{opacity:.35}
+.pill.over{border-color:#7b8cde;background:#1e1e35}
+.hint-box{font-size:12px;color:#666;background:#0a0a0f;border-left:3px solid #7b8cde;padding:8px 12px;border-radius:0 6px 6px 0;margin-bottom:12px;line-height:1.5}
+.nombre-box{background:#13131a;border:1px solid #2a2a45;border-radius:12px;padding:24px;margin-bottom:20px}
+.nombre-box label{display:block;font-size:13px;font-weight:600;color:#888;margin-bottom:8px}
+.nombre-input{width:100%;background:#0a0a0f;border:1px solid #2a2a45;border-radius:8px;color:#e8e4dc;font-family:'Outfit',sans-serif;font-size:15px;padding:10px 14px;outline:none;transition:border-color .2s}
+.nombre-input:focus{border-color:#7b8cde}
+.btn-enviar{width:100%;background:#6bcf7f;color:#0a0a0f;border:none;padding:16px;border-radius:10px;font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:opacity .2s;margin-top:8px}
+.btn-enviar:hover{opacity:.88}
+.btn-enviar:disabled{opacity:.4;cursor:not-allowed}
+.resultado-panel{display:none;background:#0a0a0f;border:1px solid #1e1e28;border-radius:12px;padding:28px;margin:24px 0}
+.resultado-panel.visible{display:block}
+.btn-pdf{width:100%;background:#7b8cde;color:#0f0f13;border:none;padding:15px;border-radius:10px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .2s;display:none}
+.btn-pdf:hover{opacity:.85}
+.btn-pdf.visible{display:block}
+</style>
+</head>
+<body>
+<div class="wrap" id="pagina-principal">
+
+<div class="hero">
+  <div class="chip">PSeInt — Primeros pasos</div>
+  <h1>Aprendé a programar<br>con <span>contextos reales</span></h1>
+  <p>Videojuegos, redes sociales y chats. Solo necesitás saber escribir y leer datos.</p>
+</div>
+
+<div class="sec-gap">
+  <div class="sec-label">Comandos que vamos a usar</div>
+  <div class="cmd-grid">
+    <div class="cmd-card">
+      <div class="tag tag-escribir">Escribir</div>
+      <h3>Mostrar algo en pantalla</h3>
+      <p>Le decís al programa qué tiene que mostrarle al usuario. El texto va entre comillas.</p>
+      <pre><span class="kw">Escribir</span> <span class="str">"Bienvenido al juego"</span></pre>
+    </div>
+    <div class="cmd-card">
+      <div class="tag tag-leer">Leer</div>
+      <h3>Esperar que el usuario escriba</h3>
+      <p>El programa se detiene y guarda lo que escribe el usuario en una palabra clave.</p>
+      <pre><span class="kw">Escribir</span> <span class="str">"Como te llamas?"</span>
+<span class="kw">Leer</span> <span class="var">nombre</span></pre>
+    </div>
+  </div>
+  <div class="cmd-card" style="margin-bottom:0">
+    <div class="tag tag-estructura">Estructura base</div>
+    <h3>Todo algoritmo empieza y termina igual</h3>
+    <p>La primera linea abre el algoritmo y la ultima lo cierra. Las instrucciones van en el medio.</p>
+    <div class="window">
+      <div class="window-bar"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span>mi_algoritmo.psc</span></div>
+      <pre><span class="kw">Algoritmo</span> NombreDelAlgoritmo
+    <span class="cmt">// aca van las instrucciones</span>
+    <span class="kw">Escribir</span> <span class="str">"Hola"</span>
+<span class="kw">FinAlgoritmo</span></pre>
+    </div>
+  </div>
+</div>
+
+<div class="sec-gap">
+  <div class="sec-label">Que hace cada comando?</div>
+  <div style="background:#13131a;border:1px solid #1e1e28;border-radius:12px;overflow:hidden;margin-bottom:14px">
+    <div style="display:grid;grid-template-columns:140px 1fr;border-bottom:1px solid #1e1e28">
+      <div style="padding:18px 20px;border-right:1px solid #1e1e28;display:flex;align-items:center">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;color:#6bcf7f">Escribir</span>
+      </div>
+      <div style="padding:16px 20px">
+        <p style="font-size:14px;font-weight:600;margin-bottom:4px">Muestra un mensaje en pantalla</p>
+        <p style="font-size:13px;color:#666;line-height:1.5">El programa le muestra texto al usuario. El texto siempre va entre comillas.</p>
+        <div style="margin-top:10px;background:#0a0a0f;border-radius:6px;padding:10px 14px;font-size:12px;color:#888">
+          <span style="color:#6bcf7f">Ejemplo real:</span> cuando abris un juego y aparece "Bienvenido" — eso es un <span style="color:#7b8cde">Escribir</span>.
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:140px 1fr;border-bottom:1px solid #1e1e28">
+      <div style="padding:18px 20px;border-right:1px solid #1e1e28;display:flex;align-items:center">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;color:#7b8cde">Leer</span>
+      </div>
+      <div style="padding:16px 20px">
+        <p style="font-size:14px;font-weight:600;margin-bottom:4px">Espera que el usuario escriba algo</p>
+        <p style="font-size:13px;color:#666;line-height:1.5">El programa se detiene y espera. Lo que el usuario escriba queda guardado con el nombre que le pones.</p>
+        <div style="margin-top:10px;background:#0a0a0f;border-radius:6px;padding:10px 14px;font-size:12px;color:#888">
+          <span style="color:#6bcf7f">Ejemplo real:</span> cuando una app te pide tu nombre de usuario antes de entrar — eso es un <span style="color:#7b8cde">Leer</span>.
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:140px 1fr;border-bottom:1px solid #1e1e28">
+      <div style="padding:18px 20px;border-right:1px solid #1e1e28;display:flex;align-items:center">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;color:#c47bde">Algoritmo</span>
+      </div>
+      <div style="padding:16px 20px">
+        <p style="font-size:14px;font-weight:600;margin-bottom:4px">Abre y le pone nombre al programa</p>
+        <p style="font-size:13px;color:#666;line-height:1.5">Es la primera linea de todo programa. Sin esta linea, PSeInt no sabe donde empieza.</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:140px 1fr">
+      <div style="padding:18px 20px;border-right:1px solid #1e1e28;display:flex;align-items:center">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;color:#c47bde">FinAlgoritmo</span>
+      </div>
+      <div style="padding:16px 20px">
+        <p style="font-size:14px;font-weight:600;margin-bottom:4px">Cierra el programa</p>
+        <p style="font-size:13px;color:#666;line-height:1.5">Es la ultima linea de todo programa. Sin esta linea, PSeInt no sabe donde termina y da error.</p>
+      </div>
+    </div>
+  </div>
+  <div style="background:#0a0a0f;border:1px solid #2a2a45;border-radius:10px;padding:16px 20px">
+    <p style="font-size:13px;font-weight:600;color:#7b8cde;margin-bottom:6px">Regla de oro</p>
+    <p style="font-size:13px;color:#666;line-height:1.6">El programa ejecuta las instrucciones <strong style="color:#e8e4dc">de arriba hacia abajo</strong>, una por una, en orden.</p>
+  </div>
+</div>
+
+<div class="sec-gap">
+  <div class="sec-label">Ejemplo completo — videojuego</div>
+  <div class="window">
+    <div class="window-bar"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div><span>inicio_juego.psc</span></div>
+    <pre><span class="kw">Algoritmo</span> InicioJuego
+    <span class="kw">Escribir</span> <span class="str">"=== BIENVENIDO A DRAGON QUEST ==="</span>
+    <span class="kw">Escribir</span> <span class="str">"Como se llama tu personaje?"</span>
+    <span class="kw">Leer</span> <span class="var">personaje</span>
+    <span class="kw">Escribir</span> <span class="str">"Que comience la aventura, "</span>, <span class="var">personaje</span>, <span class="str">"!"</span>
+<span class="kw">FinAlgoritmo</span></pre>
+  </div>
+</div>
+
+<div class="sec-gap">
+  <div class="sec-label">Ejercicios</div>
+
+  <div class="nombre-box">
+    <label for="nombre-alumno">Tu nombre completo antes de empezar</label>
+    <input class="nombre-input" id="nombre-alumno" type="text" placeholder="Ej: Juan Perez" maxlength="60">
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-head"><div class="ex-num">1</div><h4>Pantalla de inicio de un juego</h4><span class="tipo t-completar">Completar</span></div>
+    <div class="ex-body">
+      <div class="context-tag">Videojuego</div>
+      <p class="enunciado">Completa los espacios para que el programa muestre el nombre del juego y le de la bienvenida al jugador.</p>
+      <div class="hint-box">El texto que queres mostrar va entre comillas. El comando para mostrar algo es Escribir.</div>
+      <div class="code-block" style="line-height:2">
+<span class="kw">Algoritmo</span> PantallaInicio<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<input class="blank" id="e1a" placeholder="Comando" style="width:100px"> <span class="str">"=== MINECRAFT ==="</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Escribir</span> <input class="blank" id="e1b" placeholder="texto" style="width:220px"><br>
+<span class="kw">FinAlgoritmo</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-head"><div class="ex-num">2</div><h4>Publicar en redes sociales</h4><span class="tipo t-ordenar">Ordenar</span></div>
+    <div class="ex-body">
+      <div class="context-tag">Redes sociales</div>
+      <p class="enunciado">Ordena las lineas para que el programa le pregunte al usuario que quiere publicar y luego confirme que se publico.</p>
+      <div class="hint-box">Un algoritmo se ejecuta de arriba hacia abajo. Pensa que tiene que pasar primero.</div>
+      <div class="sort-zone" id="sort2" ondragover="onDragOver(event,'sort2')" ondragleave="onDragLeave('sort2')" ondrop="onDrop(event,'sort2')"></div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-head"><div class="ex-num">3</div><h4>Mensaje en un chat</h4><span class="tipo t-completar">Completar</span></div>
+    <div class="ex-body">
+      <div class="context-tag">Chat</div>
+      <p class="enunciado">Completa el algoritmo para que le pregunte al usuario su nombre de usuario y luego lo salude.</p>
+      <div class="hint-box">Para guardar lo que escribe el usuario necesitas el comando Leer.</div>
+      <div class="code-block" style="line-height:2">
+<span class="kw">Algoritmo</span> Chat<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Escribir</span> <span class="str">"Ingresa tu usuario:"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<input class="blank" id="e3a" placeholder="Comando" style="width:90px"> <span class="var">usuario</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Escribir</span> <span class="str">"Hola, "</span>, <span class="var">usuario</span>, <input class="blank" id="e3b" placeholder="texto" style="width:180px"><br>
+<span class="kw">FinAlgoritmo</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-head"><div class="ex-num">4</div><h4>Pantalla de victoria</h4><span class="tipo t-ordenar">Ordenar</span></div>
+    <div class="ex-body">
+      <div class="context-tag">Videojuego</div>
+      <p class="enunciado">El jugador gano una partida. Ordena las lineas para mostrar la pantalla de victoria con su nombre.</p>
+      <div class="sort-zone" id="sort4" ondragover="onDragOver(event,'sort4')" ondragleave="onDragLeave('sort4')" ondrop="onDrop(event,'sort4')"></div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-head"><div class="ex-num">5</div><h4>Encuentra el error</h4><span class="tipo t-error">Encontrar error</span></div>
+    <div class="ex-body">
+      <div class="context-tag">Streaming de musica</div>
+      <p class="enunciado">Este algoritmo tiene un error. En que linea esta y cual deberia ser el comando correcto?</p>
+      <div class="code-block" style="line-height:2">
+<span style="color:#555">1.</span> <span class="kw">Algoritmo</span> ReproduciendoAhora<br>
+<span style="color:#555">2.</span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Escribir</span> <span class="str">"Reproduciendo ahora:"</span><br>
+<span style="color:#555">3.</span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Escribir</span> <span class="str">"Que cancion queres buscar?"</span><br>
+<span style="color:#555">4.</span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Escribir</span> <span class="var">cancion</span><br>
+<span style="color:#555">5.</span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Escribir</span> <span class="str">"Disfrutá la musica"</span><br>
+<span style="color:#555">6.</span> <span class="kw">FinAlgoritmo</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <span style="font-size:13px;color:#888">Linea con error:</span>
+        <input class="blank" id="e5a" placeholder="nro" style="width:50px">
+        <span style="font-size:13px;color:#888">Comando correcto:</span>
+        <input class="blank" id="e5b" placeholder="Comando" style="width:100px">
+      </div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-head"><div class="ex-num">6</div><h4>Encuentra los dos errores</h4><span class="tipo t-error">Encontrar error</span></div>
+    <div class="ex-body">
+      <div class="context-tag">Redes sociales</div>
+      <p class="enunciado">Este algoritmo tiene dos errores. Escribi en que lineas estan y que esta mal.</p>
+      <div class="code-block" style="line-height:2">
+<span style="color:#555">1.</span> Algoritmo PublicarEstado<br>
+<span style="color:#555">2.</span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Escribir</span> <span class="str">"Cual es tu nombre?"</span><br>
+<span style="color:#555">3.</span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Leer</span> <span class="var">nombre</span><br>
+<span style="color:#555">4.</span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Escribir</span> <span class="str">"Que queres publicar?"</span><br>
+<span style="color:#555">5.</span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Leer</span> <span class="var">estado</span><br>
+<span style="color:#555">6.</span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Escribir</span> nombre, <span class="str">" publico: "</span>, estado<br>
+<span style="color:#555">7.</span> InicioAlgoritmo
+      </div>
+      <textarea id="e6_text" style="width:100%;margin-top:12px;background:#0a0a0f;border:1px solid #1e1e28;border-radius:8px;color:#e8e4dc;font-family:'Outfit',sans-serif;font-size:13px;padding:12px;resize:vertical;min-height:80px;outline:none" placeholder="Escribe los dos errores que encontraste..."></textarea>
+    </div>
+  </div>
+
+  <div style="background:#13131a;border:1px solid #2a2a45;border-radius:12px;overflow:hidden;margin-bottom:24px">
+    <div style="background:#0a0a0f;padding:14px 22px;border-bottom:1px solid #1e1e28;display:flex;align-items:center;gap:12px">
+      <div style="width:30px;height:30px;border-radius:50%;background:#e8c882;color:#0f0f13;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">*</div>
+      <div><h4 style="font-size:15px;font-weight:600;margin-bottom:1px">Desafio final</h4><span style="font-size:11px;color:#555">Escribi el codigo completo en PSeInt online</span></div>
+      <span style="margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:20px;background:#2a2a1a;color:#e8c882">Desafio</span>
+    </div>
+    <div style="padding:22px 24px">
+      <div class="context-tag">Videojuego</div>
+      <p style="font-size:14px;color:#888;line-height:1.8;margin-bottom:18px">Vas a crear la pantalla de inicio de tu propio videojuego. El programa tiene que:</p>
+      <div style="background:#0a0a0f;border-radius:8px;padding:16px 20px;margin-bottom:18px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:#1a1a2e;color:#7b8cde;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;flex-shrink:0;margin-top:2px">1</span><p style="font-size:14px;color:#c8c4bc">Mostrar el nombre de tu juego (inventalo vos)</p></div>
+        <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:#1a1a2e;color:#7b8cde;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;flex-shrink:0;margin-top:2px">2</span><p style="font-size:14px;color:#c8c4bc">Preguntarle al jugador como se llama</p></div>
+        <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:#1a1a2e;color:#7b8cde;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;flex-shrink:0;margin-top:2px">3</span><p style="font-size:14px;color:#c8c4bc">Saludar al jugador usando su nombre</p></div>
+        <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:#1a1a2e;color:#7b8cde;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;flex-shrink:0;margin-top:2px">4</span><p style="font-size:14px;color:#c8c4bc">Mostrar el mensaje "Que empiece la aventura!"</p></div>
+      </div>
+      <div style="background:#1a1a0a;border:1px solid #2a2a1a;border-radius:8px;padding:12px 16px;margin-bottom:18px">
+        <p style="font-size:12px;color:#888;margin-bottom:2px;font-weight:600">Acordate de usar</p>
+        <p style="font-size:13px;color:#e8c882;font-family:'JetBrains Mono',monospace">Algoritmo &nbsp;.&nbsp; Escribir &nbsp;.&nbsp; Leer &nbsp;.&nbsp; FinAlgoritmo</p>
+      </div>
+      <a href="https://psintplus.lat/" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:10px;background:#7b8cde;color:#0f0f13;text-decoration:none;padding:13px 20px;border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700">Abrir PSeInt online</a>
+    </div>
+  </div>
+
+  <div id="aviso-nombre" style="display:none;background:#2e1a1a;border:1px solid #4a2a2a;border-radius:8px;padding:12px 16px;margin-bottom:12px;font-size:13px;color:#cf6b6b;font-weight:500">
+    Escribi tu nombre completo antes de enviar.
+  </div>
+  <button class="btn-enviar" id="btn-enviar" onclick="enviarTodo()">Enviar respuestas</button>
+</div>
+
+<div class="resultado-panel" id="resultado-panel"></div>
+<div id="captura-aviso" style="display:none;margin-top:12px;background:#1a1a2e;border:1px solid #2a2a45;border-radius:12px;padding:20px 24px;text-align:center">
+  <div style="font-size:28px;margin-bottom:8px">📸</div>
+  <p style="font-size:15px;font-weight:600;color:#e8e4dc;margin-bottom:6px">Saca una captura de pantalla</p>
+  <p style="font-size:13px;color:#888;line-height:1.6">
+    <strong style="color:#7b8cde">Windows:</strong> tecla <kbd style="background:#0a0a0f;border:1px solid #2a2a45;border-radius:4px;padding:2px 7px;font-size:12px">Win + Shift + S</kbd> &nbsp;|&nbsp;
+    <strong style="color:#7b8cde">Mac:</strong> tecla <kbd style="background:#0a0a0f;border:1px solid #2a2a45;border-radius:4px;padding:2px 7px;font-size:12px">Cmd + Shift + 4</kbd><br>
+    <span style="margin-top:6px;display:inline-block">Selecciona solo el recuadro de resultados de arriba y enviamela al docente.</span>
+  </p>
+</div>
+
+</div>
+<script>
+const lines2=['Algoritmo PublicarEnRedes','    Escribir "Que queres publicar?"','    Leer publicacion','    Escribir "Publicado! ", publicacion','FinAlgoritmo'];
+const lines4=['Algoritmo PantallaVictoria','    Escribir "Cual es tu nombre, campeon?"','    Leer jugador','    Escribir "=== VICTORIA ==="','    Escribir "Felicitaciones, ", jugador, "!"','FinAlgoritmo'];
+const pts={e1:1,e2:1,e3:1.5,e4:1.5,e5:2,e6:2};
+const titulos={e1:'Ej 1 - Pantalla de inicio (1 pt)',e2:'Ej 2 - Publicar en redes (1 pt)',e3:'Ej 3 - Mensaje en chat (1.5 pt)',e4:'Ej 4 - Pantalla de victoria (1.5 pt)',e5:'Ej 5 - Encontra el error (2 pt)',e6:'Ej 6 - Dos errores (2 pt)'};
+
+function norm(s){return s.trim().toLowerCase();}
+function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function makePill(text){
+  let d=document.createElement('div');
+  d.className='pill';d.textContent=text;d.draggable=true;
+  d.addEventListener('dragstart',e=>{d.classList.add('dragging');window._dragEl=d;});
+  d.addEventListener('dragend',()=>d.classList.remove('dragging'));
+  d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('over');});
+  d.addEventListener('dragleave',()=>d.classList.remove('over'));
+  d.addEventListener('drop',e=>{
+    e.preventDefault();d.classList.remove('over');
+    let src=window._dragEl;
+    if(src&&src!==d){let p=d.parentNode;let kids=[...p.children];let si=kids.indexOf(src),ti=kids.indexOf(d);if(si<ti)p.insertBefore(src,d.nextSibling);else p.insertBefore(src,d);}
+  });
+  return d;
+}
+function initSort(id,lines){let c=document.getElementById(id);c.innerHTML='';shuffle(lines).forEach(l=>c.appendChild(makePill(l)));}
+function onDragOver(e,id){e.preventDefault();}
+function onDragLeave(id){}
+function onDrop(e,id){e.preventDefault();}
+
+function lockAll(){
+  ['e1a','e1b','e3a','e3b','e5a','e5b'].forEach(id=>{let el=document.getElementById(id);if(el)el.disabled=true;});
+  document.getElementById('e6_text').disabled=true;
+  document.getElementById('nombre-alumno').disabled=true;
+  document.getElementById('sort2').classList.add('locked');
+  document.getElementById('sort4').classList.add('locked');
+  document.getElementById('btn-enviar').disabled=true;
+}
+
+function evalAll(){
+  let r={};
+  let a1=norm(document.getElementById('e1a').value);
+  let b1=document.getElementById('e1b').value.trim();
+  r.e1={ok:a1==='escribir'&&b1.startsWith('"')&&b1.endsWith('"')&&b1.length>2,
+        resp:'Comando: '+document.getElementById('e1a').value+' | Texto: '+document.getElementById('e1b').value};
+  let items2=[...document.getElementById('sort2').children].map(e=>e.textContent);
+  r.e2={ok:items2.every((l,i)=>l===lines2[i]),resp:items2.map((l,i)=>(i+1)+'. '+l).join(' | ')};
+  let a3=norm(document.getElementById('e3a').value);
+  let b3=document.getElementById('e3b').value.trim();
+  r.e3={ok:a3==='leer'&&b3.startsWith('"')&&b3.endsWith('"')&&b3.length>2,
+        resp:'Comando: '+document.getElementById('e3a').value+' | Texto: '+document.getElementById('e3b').value};
+  let items4=[...document.getElementById('sort4').children].map(e=>e.textContent);
+  r.e4={ok:items4.every((l,i)=>l===lines4[i]),resp:items4.map((l,i)=>(i+1)+'. '+l).join(' | ')};
+  let a5=norm(document.getElementById('e5a').value);
+  let b5=norm(document.getElementById('e5b').value);
+  r.e5={ok:a5==='4'&&b5==='leer',resp:'Linea: '+document.getElementById('e5a').value+' | Comando: '+document.getElementById('e5b').value};
+  let t6=document.getElementById('e6_text').value.trim();
+  let nt=norm(t6);
+  r.e6={ok:(nt.includes('1')||nt.includes('linea 1'))&&(nt.includes('7')||nt.includes('linea 7'))&&(nt.includes('finalgoritmo')||nt.includes('fin')),
+        resp:t6||'(sin respuesta)'};
+  return r;
+}
+
+function calcNota(r){
+  let base=1;
+  let earned=Object.entries(r).reduce((acc,[k,v])=>acc+(v.ok?pts[k]:0),0);
+  return Math.min(10,Math.round((base+earned)*10)/10);
+}
+
+function enviarTodo(){
+  let nombre=document.getElementById('nombre-alumno').value.trim();
+  if(!nombre){document.getElementById('aviso-nombre').style.display='block';return;}
+  document.getElementById('aviso-nombre').style.display='none';
+  lockAll();
+  let r=evalAll();
+  let nota=calcNota(r);
+  window._pdfData={nombre,r,nota};
+  let color=nota>=7?'#6bcf7f':nota>=5?'#e8c882':'#cf6b6b';
+  let rows=Object.entries(r).map(([k,v])=>{
+    let okBadge=v.ok
+      ? '<span style="background:#1a2e1a;color:#6bcf7f;font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;border:1px solid #2a4a2a">Correcto</span>'
+      : '<span style="background:#2e1a1a;color:#cf6b6b;font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;border:1px solid #4a2a2a">Incorrecto</span>';
+    return '<div style="border-bottom:1px solid #1e1e28;padding:14px 0"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:13px;font-weight:600;color:#c8c4bc">'+titulos[k]+'</span>'+okBadge+'</div><div style="font-size:12px;color:#666;word-break:break-word">'+v.resp+'</div></div>';
+  }).join('');
+  document.getElementById('resultado-panel').innerHTML=
+    '<div style="text-align:center;padding-bottom:20px;border-bottom:1px solid #1e1e28;margin-bottom:20px">'
+    +'<div style="font-size:12px;color:#555;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Resultado de</div>'
+    +'<div style="font-size:20px;font-weight:700;margin-bottom:16px">'+nombre+'</div>'
+    +'<div style="font-size:64px;font-weight:700;color:'+color+';line-height:1">'+nota+'</div>'
+    +'<div style="font-size:13px;color:#555;margin-top:4px">sobre 10</div></div>'
+    +rows
+    +'<div style="margin-top:16px;padding:12px 16px;background:#1a1a0a;border-radius:8px;border:1px solid #2a2a1a;font-size:13px;color:#888">El desafio final se realiza en psintplus.lat y lo corrige el docente en clase.</div>';
+  document.getElementById('resultado-panel').classList.add('visible');
+  document.getElementById('captura-aviso').style.display='block';
+  document.getElementById('resultado-panel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+initSort('sort2',lines2);
+initSort('sort4',lines4);
+</script>
+</body>
+</html>
